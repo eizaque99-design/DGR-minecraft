@@ -17,31 +17,44 @@ import java.util.List;
 public class RenderBartender extends Render<EntityBartender> {
     private static final ResourceLocation ROSTO = new ResourceLocation(DGR.ID, "textures/entity/rosto.png");
     private static final ResourceLocation PISCA = new ResourceLocation(DGR.ID, "textures/entity/rosto_piscando.png");
-    private int corpo = -1, cabeca = -1;
+    /** Tamanho dela. 1.55 = altura de um Enderman. */
+    private static final float ESCALA = 1.55F;
+    private int tronco = -1, cabeca, pernaE, pernaD, bracoE, bracoD;
 
     public RenderBartender(RenderManager manager) {
         super(manager);
-        shadowSize = 0.4F;
+        shadowSize = 0.6F;
     }
 
     @Override
     public void doRender(EntityBartender e, double x, double y, double z, float yaw, float parcial) {
-        if (corpo < 0) {
-            corpo = compilar(Mesh.corpo());
+        if (tronco < 0) {
+            tronco = compilar(Mesh.tronco());
+            pernaE = compilar(Mesh.perna(-1));
+            pernaD = compilar(Mesh.perna(1));
+            bracoE = compilar(Mesh.braco(-1));
+            bracoD = compilar(Mesh.braco(1));
             cabeca = compilar(Mesh.cabeca());
         }
-        float tronco = lerpAngulo(e.prevRenderYawOffset, e.renderYawOffset, parcial);
+        float corpoYaw = lerpAngulo(e.prevRenderYawOffset, e.renderYawOffset, parcial);
         float olhar = lerpAngulo(e.prevRotationYawHead, e.rotationYawHead, parcial);
-        float giro = MathHelper.clamp(MathHelper.wrapDegrees(olhar - tronco), -55F, 55F);
+        float giro = MathHelper.clamp(MathHelper.wrapDegrees(olhar - corpoYaw), -55F, 55F);
         float respira = MathHelper.sin((e.ticksExisted + parcial) * 0.07F) * 0.004F;
 
         GlStateManager.pushMatrix();
         GlStateManager.translate(x, y, z);
-        GlStateManager.rotate(-tronco, 0, 1, 0);
+        GlStateManager.rotate(-corpoYaw, 0, 1, 0);
+        GlStateManager.scale(ESCALA, ESCALA, ESCALA);
         GlStateManager.disableLighting();
 
         GlStateManager.disableTexture2D();
-        GlStateManager.callList(corpo);
+        GlStateManager.callList(tronco);
+        float forca = Math.min(1F, (e.prevLimbSwingAmount + (e.limbSwingAmount - e.prevLimbSwingAmount) * parcial) * 2.5F);
+        float passo = MathHelper.sin((e.limbSwing - e.limbSwingAmount * (1F - parcial)) * 0.9F) * forca;
+        membro(pernaE, 0.87F, passo * 28F);
+        membro(pernaD, 0.87F, -passo * 28F);
+        membro(bracoE, 1.35F, -passo * 35F);
+        membro(bracoD, 1.35F, passo * 35F);
         GlStateManager.enableTexture2D();
 
         GlStateManager.translate(0, 1.45F + respira, 0);
@@ -58,6 +71,16 @@ public class RenderBartender extends Render<EntityBartender> {
         GlStateManager.enableLighting();
         GlStateManager.popMatrix();
         super.doRender(e, x, y, z, yaw, parcial);
+    }
+
+    /** Gira um membro reto em torno do quadril ou ombro (passo de marcha). */
+    private void membro(int lista, float pivo, float angulo) {
+        GlStateManager.pushMatrix();
+        GlStateManager.translate(0, pivo, 0);
+        GlStateManager.rotate(angulo, 1, 0, 0);
+        GlStateManager.translate(0, -pivo, 0);
+        GlStateManager.callList(lista);
+        GlStateManager.popMatrix();
     }
 
     /** Rosto desenhado numa casca curva um pouco a frente da cabeca. */

@@ -14,20 +14,29 @@ public class Mesh {
     static final int PELE = 0xF6D3C0, CABELO = 0xC9D6E8, CABELO2 = 0x8FA6C9, COLETE = 0x1F6F78,
             CAMISA = 0xF2EFE6, CALCA = 0x2B2E45, BOTA = 0x6B3F2A, OURO = 0xE0B04A;
 
-    public static List<Tri> corpo() {
+    /** s = -1 ou 1 (lado). Quadril em y=.87 */
+    public static List<Tri> perna(int s) {
         List<Tri> m = new ArrayList<>();
-        for (int s = -1; s <= 1; s += 2) {
-            tubo(m, CALCA, s * .085f, .86f, 0, .082f, s * .09f, .46f, 0, .058f);
-            tubo(m, CALCA, s * .09f, .46f, 0, .058f, s * .095f, .14f, 0, .048f);
-            tubo(m, BOTA, s * .095f, .20f, 0, .060f, s * .095f, .05f, 0, .062f);
-            bola(m, BOTA, s * .095f, .05f, .035f, .066f, .05f, .11f);
-            // braco: manga dobrada e antebraco
-            tubo(m, CAMISA, s * .165f, 1.35f, 0, .055f, s * .23f, 1.10f, 0, .046f);
-            bola(m, CAMISA, s * .165f, 1.35f, 0, .062f, .06f, .06f);
-            bola(m, CAMISA, s * .23f, 1.10f, 0, .052f, .035f, .052f);
-            tubo(m, PELE, s * .23f, 1.10f, 0, .034f, s * .25f, .86f, .03f, .026f);
-            bola(m, PELE, s * .253f, .825f, .035f, .032f, .045f, .028f);
-        }
+        tubo(m, CALCA, s * .085f, .86f, 0, .082f, s * .09f, .46f, 0, .058f);
+        tubo(m, CALCA, s * .09f, .46f, 0, .058f, s * .095f, .14f, 0, .048f);
+        tubo(m, BOTA, s * .095f, .20f, 0, .060f, s * .095f, .05f, 0, .062f);
+        bola(m, BOTA, s * .095f, .05f, .035f, .066f, .05f, .11f);
+        return m;
+    }
+
+    /** Ombro em y=1.35 */
+    public static List<Tri> braco(int s) {
+        List<Tri> m = new ArrayList<>();
+        tubo(m, CAMISA, s * .165f, 1.35f, 0, .055f, s * .23f, 1.10f, 0, .046f);
+        bola(m, CAMISA, s * .165f, 1.35f, 0, .062f, .06f, .06f);
+        bola(m, CAMISA, s * .23f, 1.10f, 0, .052f, .035f, .052f);
+        tubo(m, PELE, s * .23f, 1.10f, 0, .034f, s * .25f, .86f, .03f, .026f);
+        bola(m, PELE, s * .253f, .825f, .035f, .032f, .045f, .028f);
+        return m;
+    }
+
+    public static List<Tri> tronco() {
+        List<Tri> m = new ArrayList<>();
         bola(m, CALCA, 0, .87f, 0, .165f, .09f, .11f);
         tubo(m, COLETE, 0, .90f, 0, .130f, 0, 1.12f, 0, .120f);
         tubo(m, COLETE, 0, 1.12f, 0, .120f, 0, 1.32f, 0, .160f);
